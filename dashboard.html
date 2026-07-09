@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | GameTopUp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-soft: #161f32;
+            --border: #334155;
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --primary-soft: rgba(139, 92, 246, 0.15);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ============== LAYOUT SHELL ============== */
+        .app {
+            display: grid;
+            grid-template-columns: 1fr;
+            min-height: 100vh;
+        }
+
+        /* ============== SIDEBAR ============== */
+        .sidebar {
+            background-color: #0b1120;
+            border-right: 1px solid var(--border);
+            padding: 1.75rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: transform 0.25s ease;
+            height: 100vh;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2.5rem;
+            padding: 0 0.5rem;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .nav-section-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 0 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .nav-list a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 0.75rem;
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.92rem;
+            transition: 0.2s ease;
+        }
+
+        .nav-list a .ic {
+            font-size: 1.1rem;
+            width: 1.3em;
+            text-align: center;
+        }
+
+        .nav-list a:hover {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        .nav-list a.active {
+            background-color: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 0.75rem;
+            border-radius: 10px;
+            color: var(--danger);
+            font-weight: 600;
+            font-size: 0.92rem;
+            width: 100%;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+            font-family: inherit;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        /* ============== MAIN CONTENT ============== */
+        .main {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            background-color: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .topbar h1 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .topbar .subtitle-mini {
+            display: none;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .menu-toggle {
+            display: flex;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.9rem 0.4rem 0.4rem;
+            border-radius: 999px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .user-chip .uname {
+            display: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* ============== CONTENT AREA ============== */
+        .content {
+            padding: 1.5rem 1.25rem 5.5rem;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .greeting {
+            margin-bottom: 1.5rem;
+        }
+
+        .greeting h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .greeting p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        /* ---- balance card: signature element ---- */
+        .balance-card {
+            position: relative;
+            background: linear-gradient(135deg, #312e81 0%, #5b21b6 45%, #7c3aed 100%);
+            border-radius: 20px;
+            padding: 1.4rem 1.4rem;
+            margin-bottom: 1.75rem;
+            overflow: hidden;
+            border: 1px solid #6d28d9;
+            box-shadow: 0 20px 40px rgba(124, 58, 237, 0.25);
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.12), transparent 70%);
+            top: -100px;
+            right: -60px;
+            border-radius: 50%;
+        }
+
+        .balance-card::after {
+            content: '';
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 70%);
+            bottom: -90px;
+            left: 20%;
+            border-radius: 50%;
+        }
+
+        .balance-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .balance-label {
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.75);
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+        }
+
+        .balance-amount {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+
+        .balance-actions {
+            display: flex;
+            gap: 0.6rem;
+            position: relative;
+            z-index: 1;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .balance-actions button {
+            padding: 0.65rem 0.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s ease;
+            font-family: inherit;
+            flex: 1;
+        }
+
+        .btn-white {
+            background: #ffffff;
+            color: #5b21b6;
+            border: none;
+        }
+
+        .btn-white:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .id-pill {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #fff;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ---- stat row ---- */
+        .stat-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+            margin-bottom: 2.25rem;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1rem 0.6rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.9rem;
+            text-align: center;
+        }
+
+        .stat-ic {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .stat-val {
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .stat-lbl {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
+        /* ---- section ---- */
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.1rem;
+        }
+
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 5px;
+            height: 20px;
+            background-color: var(--primary);
+            border-radius: 5px;
+        }
+
+        .see-all {
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .see-all:hover {
+            text-decoration: underline;
+        }
+
+        /* ---- game grid (reused style from index) ---- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .game-card {
+            background-color: var(--bg-card);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .game-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.2);
+        }
+
+        .game-cover {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            background-color: #334155;
+        }
+
+        .game-info {
+            padding: 0.85rem;
+            text-align: center;
+        }
+
+        .game-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 0.15rem;
+        }
+
+        .game-publisher {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        /* ---- transaction table ---- */
+        .table-wrap {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            text-align: left;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 0.9rem 1.2rem;
+            background-color: var(--bg-card-soft);
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody td {
+            padding: 0.9rem 1.2rem;
+            font-size: 0.88rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tx-game {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-weight: 600;
+        }
+
+        .tx-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--primary-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+        }
+
+        .badge.pending {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+        }
+
+        .badge.failed {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .tx-amount {
+            font-weight: 600;
+        }
+
+        /* table -> card list on small screens */
+        .tx-card-list {
+            display: none;
+        }
+
+        /* ============== MOBILE BOTTOM NAV ============== */
+        .bottom-nav {
+            display: flex;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #0b1120;
+            border-top: 1px solid var(--border);
+            z-index: 80;
+            padding: 0.5rem 0.25rem;
+            justify-content: space-around;
+        }
+
+        .bottom-nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.3rem 0.5rem;
+            border-radius: 8px;
+            flex: 1;
+        }
+
+        .bottom-nav a .ic {
+            font-size: 1.2rem;
+        }
+
+        .bottom-nav a.active {
+            color: var(--primary);
+        }
+
+        /* ============== OVERLAY (mobile sidebar) ============== */
+        .overlay {
+            display: block;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 90;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        /* ================= RESPONSIVE - MOBILE FIRST ================= */
+
+        /* BASE MOBILE (360px - 559px) */
+
+        .app {
+            display: grid;
+            grid-template-columns: 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: transform 0.25s ease;
+            background-color: #0b1120;
+            border-right: 1px solid var(--border);
+            padding: 1.75rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .menu-toggle {
+            display: flex;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .topbar {
+            background-color: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .topbar h1 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .topbar .subtitle-mini {
+            display: none;
+        }
+
+        .user-chip .uname {
+            display: none;
+        }
+
+        .content {
+            padding: 1.5rem 1.25rem 5.5rem;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .greeting h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .balance-card {
+            padding: 1.4rem 1.4rem;
+        }
+
+        .balance-amount {
+            font-size: 1.7rem;
+        }
+
+        .stat-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+            margin-bottom: 2.25rem;
+        }
+
+        .stat-ic {
+            width: 34px;
+            height: 34px;
+            font-size: 1rem;
+        }
+
+        .stat-val {
+            font-size: 0.95rem;
+        }
+
+        .stat-lbl {
+            font-size: 0.68rem;
+        }
+
+        .balance-actions button {
+            flex: 1;
+            padding: 0.65rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .game-cover {
+            height: 130px;
+        }
+
+        .table-wrap.tx-table {
+            display: none;
+        }
+
+        .tx-card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .tx-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .tx-card .tx-left {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .tx-card .tx-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .tx-card .tx-meta .name {
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .tx-card .tx-meta .date {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .tx-card .tx-right {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.3rem;
+        }
+
+        .bottom-nav {
+            display: flex;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #0b1120;
+            border-top: 1px solid var(--border);
+            z-index: 80;
+            padding: 0.5rem 0.25rem;
+            justify-content: space-around;
+        }
+
+        .bottom-nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.3rem 0.5rem;
+            border-radius: 8px;
+            flex: 1;
+        }
+
+        .bottom-nav a .ic {
+            font-size: 1.2rem;
+        }
+
+        .bottom-nav a.active {
+            color: var(--primary);
+        }
+
+        /* TABLET (560px+) */
+        @media (min-width: 560px) {
+            .stat-row {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.85rem;
+            }
+
+            .stat-ic {
+                width: 42px;
+                height: 42px;
+                font-size: 1.2rem;
+            }
+
+            .stat-val {
+                font-size: 1.15rem;
+            }
+
+            .stat-lbl {
+                font-size: 0.78rem;
+            }
+
+            .balance-actions button {
+                flex: auto;
+                padding: 0.65rem 1.2rem;
+                font-size: 0.85rem;
+            }
+
+            .greeting h2 {
+                font-size: 1.6rem;
+            }
+
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 0.85rem;
+            }
+
+            .game-cover {
+                height: 130px;
+            }
+
+            .content {
+                padding: 1.75rem 1.5rem 3rem;
+            }
+        }
+
+        /* TABLET BESAR (768px+) */
+        @media (min-width: 768px) {
+            .topbar {
+                padding: 1rem 2rem;
+            }
+
+            .topbar h1 {
+                font-size: 1.25rem;
+            }
+
+            .topbar .subtitle-mini {
+                display: block;
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                font-weight: 400;
+            }
+
+            .user-chip .uname {
+                display: inline;
+            }
+
+            .content {
+                padding: 1.75rem 2rem 3rem;
+                max-width: 1200px;
+                width: 100%;
+            }
+
+            .balance-card {
+                padding: 1.75rem 2rem;
+            }
+
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 1.25rem;
+            }
+
+            .game-cover {
+                height: 170px;
+            }
+
+            .table-wrap.tx-table {
+                display: block;
+            }
+
+            .tx-card-list {
+                display: none;
+            }
+
+            .bottom-nav {
+                display: none;
+            }
+        }
+
+        /* DESKTOP (992px+) */
+        @media (min-width: 992px) {
+            .app {
+                display: grid;
+                grid-template-columns: 260px 1fr;
+                min-height: 100vh;
+            }
+
+            .sidebar {
+                position: sticky;
+                left: auto;
+                top: 0;
+                width: 260px;
+                z-index: auto;
+                transform: none;
+                transition: none;
+                background-color: #0b1120;
+                border-right: 1px solid var(--border);
+                padding: 1.75rem 1.25rem;
+                display: flex;
+                flex-direction: column;
+                height: 100vh;
+            }
+
+            .menu-toggle {
+                display: none;
+            }
+
+            .overlay {
+                display: none;
+            }
+
+            .topbar {
+                padding: 1rem 2rem;
+            }
+
+            .topbar h1 {
+                font-size: 1.25rem;
+            }
+
+            .content {
+                padding: 1.75rem 2rem 3rem;
+                max-width: 1200px;
+                width: 100%;
+            }
+
+            .greeting h2 {
+                font-size: 1.6rem;
+            }
+
+            .balance-card {
+                padding: 1.75rem 2rem;
+            }
+
+            .balance-amount {
+                font-size: 2.1rem;
+            }
+
+            .stat-row {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.25rem;
+                margin-bottom: 2.25rem;
+            }
+
+            .stat-ic {
+                width: 42px;
+                height: 42px;
+                font-size: 1.2rem;
+            }
+
+            .stat-card {
+                flex-direction: row;
+                text-align: left;
+                padding: 1.1rem 1.3rem;
+            }
+
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 1.25rem;
+            }
+
+            .game-cover {
+                height: 170px;
+            }
+
+            .balance-actions button {
+                flex: auto;
+                padding: 0.65rem 1.2rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* focus visibility */
+        a:focus-visible,
+        button:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="app">
+
+        <!-- ============== SIDEBAR ============== -->
+        <aside class="sidebar" id="sidebar">
+            <a href="dash.html" class="logo">
+                🎮 Game<span>TopUp</span>
+            </a>
+
+            <div class="nav-section-label">Menu</div>
+            <ul class="nav-list">
+                <li><a href="dash.html" class="active"><span class="ic">🏠</span> Dashboard</a></li>
+                <li><a href="#"><span class="ic">🛒</span> Top Up Game</a></li>
+                <li><a href="#"><span class="ic">🧾</span> Riwayat Transaksi</a></li>
+                <li><a href="#"><span class="ic">💰</span> Top Up Saldo</a></li>
+            </ul>
+
+            <div class="nav-section-label">Akun</div>
+            <ul class="nav-list">
+                <li><a href="#"><span class="ic">👤</span> Profil Saya</a></li>
+                <li><a href="#"><span class="ic">⚙️</span> Pengaturan</a></li>
+                <li><a href="#"><span class="ic">❓</span> Bantuan</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn" id="logoutBtn">
+                    <span class="ic">🚪</span> Keluar
+                </button>
+            </div>
+        </aside>
+
+        <!-- ============== MAIN ============== -->
+        <div class="main">
+
+            <header class="topbar">
+                <div style="display:flex; align-items:center; gap:0.9rem;">
+                    <button class="menu-toggle" id="menuToggle" aria-label="Buka menu">☰</button>
+                    <div>
+                        <h1>Dashboard</h1>
+                        <div class="subtitle-mini">Kelola top up dan transaksimu di sini</div>
+                    </div>
+                </div>
+
+                <div class="user-chip">
+                    <div class="avatar" id="avatarInitial">U</div>
+                    <span class="uname" id="topbarUsername">Pengguna</span>
+                </div>
+            </header>
+
+            <main class="content">
+
+                <div class="greeting">
+                    <h2 id="greetingText">Halo, Pengguna! 👋</h2>
+                    <p>Senang melihatmu lagi. Yuk top up game favoritmu sekarang.</p>
+                </div>
+
+                <!-- ===== Balance card (signature element) ===== -->
+                <div class="balance-card">
+                    <div class="balance-top">
+                        <div>
+                            <div class="balance-label">Saldo Dompet</div>
+                            <div class="balance-amount">Rp 125.000</div>
+                        </div>
+                        <div class="id-pill">ID: GT-204931</div>
+                    </div>
+                    <div class="balance-actions">
+                        <button class="btn-white">+ Isi Saldo</button>
+                        <button class="btn-ghost">Riwayat Saldo</button>
+                    </div>
+                </div>
+
+                <!-- ===== Stats ===== -->
+                <div class="stat-row">
+                    <div class="stat-card">
+                        <div class="stat-ic">🧾</div>
+                        <div>
+                            <div class="stat-val">24</div>
+                            <div class="stat-lbl">Total Transaksi</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-ic">🎮</div>
+                        <div>
+                            <div class="stat-val">6</div>
+                            <div class="stat-lbl">Game Favorit</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-ic">⏳</div>
+                        <div>
+                            <div class="stat-val">1</div>
+                            <div class="stat-lbl">Pesanan Pending</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== Quick top up game grid ===== -->
+                <div class="section-head">
+                    <div class="section-title">Top Up Cepat</div>
+                    <a href="index.html" class="see-all">Lihat Semua →</a>
+                </div>
+
+                <div class="grid">
+                    <a href="#" class="game-card">
+                        <img src="https://tse1.mm.bing.net/th?q=Mobile+Legends+Bang+Bang+poster&w=400"
+                            alt="Mobile Legends" class="game-cover">
+                        <div class="game-info">
+                            <div class="game-title">Mobile Legends</div>
+                            <div class="game-publisher">Moonton</div>
+                        </div>
+                    </a>
+
+                    <a href="#" class="game-card">
+                        <img src="https://tse1.mm.bing.net/th?q=Garena+Free+Fire+poster&w=400" alt="Free Fire"
+                            class="game-cover">
+                        <div class="game-info">
+                            <div class="game-title">Free Fire</div>
+                            <div class="game-publisher">Garena</div>
+                        </div>
+                    </a>
+
+                    <a href="#" class="game-card">
+                        <img src="https://cdn.akamai.steamstatic.com/steam/apps/578080/library_600x900_2x.jpg"
+                            alt="PUBG Mobile" class="game-cover">
+                        <div class="game-info">
+                            <div class="game-title">PUBG Mobile</div>
+                            <div class="game-publisher">Tencent</div>
+                        </div>
+                    </a>
+
+                    <a href="#" class="game-card">
+                        <img src="https://tse1.mm.bing.net/th?q=Genshin+Impact+game+poster&w=400" alt="Genshin Impact"
+                            class="game-cover">
+                        <div class="game-info">
+                            <div class="game-title">Genshin Impact</div>
+                            <div class="game-publisher">HoYoverse</div>
+                        </div>
+                    </a>
+
+                    <a href="#" class="game-card">
+                        <img src="https://store-images.s-microsoft.com/image/apps.21507.13663857844271189.4c1de202-3961-4c40-a0aa-7f4f1388775a.20ed7782-0eda-4f9d-b421-4cc47492edc6"
+                            alt="Valorant" class="game-cover">
+                        <div class="game-info">
+                            <div class="game-title">Valorant</div>
+                            <div class="game-publisher">Riot Games</div>
+                        </div>
+                    </a>
+
+                    <a href="#" class="game-card">
+                        <img src="https://tse1.mm.bing.net/th?q=Call+of+Duty+Mobile+poster&w=400"
+                            alt="Call of Duty Mobile" class="game-cover">
+                        <div class="game-info">
+                            <div class="game-title">CODM</div>
+                            <div class="game-publisher">Garena</div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- ===== Recent transactions ===== -->
+                <div class="section-head">
+                    <div class="section-title">Transaksi Terakhir</div>
+                    <a href="#" class="see-all">Lihat Semua →</a>
+                </div>
+
+                <!-- table view (tablet & desktop) -->
+                <div class="table-wrap tx-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Game</th>
+                                <th>Item</th>
+                                <th>Tanggal</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="tx-game"><span class="tx-icon">🎮</span> Mobile Legends</div>
+                                </td>
+                                <td>172 Diamonds</td>
+                                <td>28 Jun 2026</td>
+                                <td><span class="badge success">Berhasil</span></td>
+                                <td class="tx-amount">Rp 45.000</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="tx-game"><span class="tx-icon">🎮</span> PUBG Mobile</div>
+                                </td>
+                                <td>325 UC</td>
+                                <td>26 Jun 2026</td>
+                                <td><span class="badge pending">Diproses</span></td>
+                                <td class="tx-amount">Rp 75.000</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="tx-game"><span class="tx-icon">🎮</span> Free Fire</div>
+                                </td>
+                                <td>520 Diamonds</td>
+                                <td>22 Jun 2026</td>
+                                <td><span class="badge success">Berhasil</span></td>
+                                <td class="tx-amount">Rp 99.000</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="tx-game"><span class="tx-icon">🎮</span> Genshin Impact</div>
+                                </td>
+                                <td>60 Genesis Crystal</td>
+                                <td>19 Jun 2026</td>
+                                <td><span class="badge failed">Gagal</span></td>
+                                <td class="tx-amount">Rp 16.000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- stacked card view (mobile) -->
+                <div class="tx-card-list">
+                    <div class="tx-card">
+                        <div class="tx-left">
+                            <span class="tx-icon">🎮</span>
+                            <div class="tx-meta">
+                                <span class="name">Mobile Legends · 172 Diamonds</span>
+                                <span class="date">28 Jun 2026</span>
+                            </div>
+                        </div>
+                        <div class="tx-right">
+                            <span class="badge success">Berhasil</span>
+                            <span class="tx-amount">Rp 45.000</span>
+                        </div>
+                    </div>
+
+                    <div class="tx-card">
+                        <div class="tx-left">
+                            <span class="tx-icon">🎮</span>
+                            <div class="tx-meta">
+                                <span class="name">PUBG Mobile · 325 UC</span>
+                                <span class="date">26 Jun 2026</span>
+                            </div>
+                        </div>
+                        <div class="tx-right">
+                            <span class="badge pending">Diproses</span>
+                            <span class="tx-amount">Rp 75.000</span>
+                        </div>
+                    </div>
+
+                    <div class="tx-card">
+                        <div class="tx-left">
+                            <span class="tx-icon">🎮</span>
+                            <div class="tx-meta">
+                                <span class="name">Free Fire · 520 Diamonds</span>
+                                <span class="date">22 Jun 2026</span>
+                            </div>
+                        </div>
+                        <div class="tx-right">
+                            <span class="badge success">Berhasil</span>
+                            <span class="tx-amount">Rp 99.000</span>
+                        </div>
+                    </div>
+
+                    <div class="tx-card">
+                        <div class="tx-left">
+                            <span class="tx-icon">🎮</span>
+                            <div class="tx-meta">
+                                <span class="name">Genshin Impact · 60 Crystal</span>
+                                <span class="date">19 Jun 2026</span>
+                            </div>
+                        </div>
+                        <div class="tx-right">
+                            <span class="badge failed">Gagal</span>
+                            <span class="tx-amount">Rp 16.000</span>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ============== MOBILE BOTTOM NAV ============== -->
+    <nav class="bottom-nav">
+        <a href="dash.html" class="active"><span class="ic">🏠</span> Home</a>
+        <a href="#"><span class="ic">🛒</span> Top Up</a>
+        <a href="#"><span class="ic">🧾</span> Riwayat</a>
+        <a href="#"><span class="ic">👤</span> Profil</a>
+    </nav>
+
+    <script>
+        /* ===========================================================
+           LOGIC: cek sesi login -> kalau belum login, redirect ke login.html
+           Username diambil dari localStorage yang diisi saat proses login.
+        =========================================================== */
+        (function checkSession() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const currentUserStr = localStorage.getItem('currentUser');
+
+            if (!isLoggedIn || !currentUserStr) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const currentUser = JSON.parse(currentUserStr);
+            const username = currentUser.username;
+
+            document.getElementById('topbarUsername').textContent = username;
+            document.getElementById('greetingText').textContent = `Halo, ${username}! 👋`;
+            document.getElementById('avatarInitial').textContent = username.charAt(0).toUpperCase();
+        })();
+
+        /* ===========================================================
+           Sidebar toggle (mobile)
+        =========================================================== */
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const menuToggle = document.getElementById('menuToggle');
+
+        function openSidebar() {
+            sidebar.classList.add('open');
+            overlay.classList.add('show');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+        }
+
+        menuToggle.addEventListener('click', () => {
+            if (sidebar.classList.contains('open')) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+
+        overlay.addEventListener('click', closeSidebar);
+
+        // tutup sidebar otomatis kalau user klik salah satu menu di mobile
+        document.querySelectorAll('.sidebar .nav-list a').forEach(link => {
+            link.addEventListener('click', closeSidebar);
+        });
+
+        /* ===========================================================
+           Logout
+        =========================================================== */
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        });
+    </script>
+
+</body>
+
+</html>

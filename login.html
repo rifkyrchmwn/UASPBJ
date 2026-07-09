@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Game TopUp | Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* ===================== MOBILE FIRST (360px - 575px) ===================== */
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            background: #111827;
+            overflow-x: hidden;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 100%;
+            background: #1F2937;
+            border: 1px solid #374151;
+            border-radius: 15px;
+            padding: 20px 15px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, .45);
+        }
+
+        .logo {
+            font-size: 40px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 8px;
+            font-size: 22px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #9CA3AF;
+            font-size: 13px;
+            line-height: 22px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            color: #F3F4F6;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #111827;
+            color: white;
+            border: 1px solid #4B5563;
+            border-radius: 10px;
+            outline: none;
+            transition: .3s;
+            font-size: 14px;
+        }
+
+        input::placeholder {
+            color: #6B7280;
+        }
+
+        input:focus {
+            border-color: #8B5CF6;
+            box-shadow: 0 0 10px rgba(139, 92, 246, .35);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #8B5CF6;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        button:hover {
+            background: #7C3AED;
+            transform: translateY(-2px);
+        }
+
+        .back {
+            margin-top: 22px;
+            text-align: center;
+        }
+
+        .back a {
+            color: #8B5CF6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            margin-top: 35px;
+            text-align: center;
+            color: #6B7280;
+            font-size: 12px;
+        }
+
+        /* ===================== TABLET (576px+) ===================== */
+
+        @media screen and (min-width:576px) {
+
+            body {
+                padding: 20px;
+            }
+
+            .login-box {
+                max-width: 380px;
+                padding: 25px 20px;
+                border-radius: 15px;
+            }
+
+            .logo {
+                font-size: 48px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .subtitle {
+                font-size: 14px;
+                margin-bottom: 35px;
+            }
+
+            label {
+                font-size: 14px;
+            }
+
+            input {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            button {
+                padding: 12px;
+                font-size: 15px;
+            }
+
+            .footer {
+                font-size: 13px;
+            }
+        }
+
+        /* ===================== TABLET BESAR (768px+) ===================== */
+
+        @media screen and (min-width:768px) {
+
+            body {
+                padding: 20px;
+            }
+
+            .login-box {
+                max-width: 380px;
+                padding: 30px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+
+        /* ===================== DESKTOP (992px+) ===================== */
+
+        @media screen and (min-width:992px) {
+
+            .login-box {
+                max-width: 420px;
+                padding: 40px;
+            }
+
+            .logo {
+                font-size: 60px;
+                margin-bottom: 10px;
+            }
+
+            h1 {
+                font-size: 32px;
+                margin-bottom: 8px;
+            }
+
+            .subtitle {
+                font-size: 14px;
+                line-height: 22px;
+                margin-bottom: 35px;
+            }
+
+            .input-group {
+                margin-bottom: 22px;
+            }
+
+            input {
+                padding: 14px;
+                font-size: 15px;
+            }
+
+            button {
+                padding: 14px;
+                font-size: 16px;
+            }
+
+            .footer {
+                font-size: 13px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="login-box">
+
+        <div class="logo">
+            🎮
+        </div>
+
+        <h1>LaFlame TopUp</h1>
+
+        <p class="subtitle">
+            Login terlebih dahulu untuk mengakses Dashboard Top Up Game.
+        </p>
+
+        <div id="error-message" style="display: none; color: #ef4444; margin-bottom: 15px; font-size: 14px; text-align: center; padding: 10px; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border: 1px solid rgba(239,68,68,0.3);">
+            Username atau Password salah!
+        </div>
+        <form id="loginForm">
+
+            <div class="input-group">
+
+                <label>Username</label>
+
+                <input type="text" id="username" placeholder="Masukkan Username" required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label>Password</label>
+
+                <input type="password" id="password" placeholder="Masukkan Password" required>
+
+            </div>
+
+            <button type="submit">
+                MASUK
+            </button>
+
+        </form>
+
+        <div class="back">
+
+            <a href="#">
+                ← Kembali ke Halaman Utama
+            </a>
+
+        </div>
+
+        <div class="footer">
+            © 2026 LaFlame TopUp, All Rights Reserved.
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const usernameInput = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            const allowedUsers = [
+                { username: 'GamerPro99', email: 'gamerpro@example.com', password: '123456' },
+                { username: 'Legam', email: 'legam@web.com', password: 'legam123' },
+                { username: 'Saven', email: 'saven@game.com', password: 'saven123' },
+                { username: 'Abas', email: 'abas@game.com', password: 'abas123' },
+                { username: 'test', email: 'admin@admin.com', password: 'test' },
+            ];
+
+            // Mencari apakah email/username dan password cocok
+            const validUser = allowedUsers.find(user =>
+                (usernameInput === user.email || usernameInput === user.username) && password === user.password
+            );
+
+            if (validUser) {
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('currentUser', JSON.stringify(validUser));
+                window.location.href = 'dashboard.html';
+            } else {
+                // Tampilkan pesan error
+                document.getElementById('error-message').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+
+</html>
